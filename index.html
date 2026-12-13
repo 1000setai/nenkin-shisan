@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年金額で税の判定</title>
+<meta name="claude:search" content="65歳以上で年金だけの人が、年金の年額と医療費を入れると、医療費控除で税が軽くなるかと、12月の年金で所得税がいくら戻るかを目安で判定する計算ページ。大きな文字と白黒にミント色の結果欄で、スマホで使いやすい形。2026年分の公表された計算式による試算ツール。">
+<meta name="description" content="65歳以上で年金だけの方向け。年金の額を入れると、医療費控除で税が軽くなるかと、12月15日の年金で戻る所得税の目安がわかります（2026年分）。">
+<meta property="og:title" content="年金額で税の判定（2026年分の目安）">
+<meta property="og:description" content="医療費控除で税が軽くなるか、12月の年金で所得税がいくら戻るかを、年金額から目安で判定します。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://1000setai.github.io/nenkin-shisan/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<style>
+/* VOICE everyday money tool for people in their 60s–80s and their children: calm, plain, large
+   IDEA the slip the tax office hands back: a filled-in form with the answer stamped in a coloured box
+   PICTURE the medical-cost bar crossing the cut-off line, and the refund figure drawn large
+   COLOUR white and black, one mint field for answers, a soft red only for the cut-off line
+   TYPE BIZ UDPGothic (universal-design Japanese) for everything, weight carries hierarchy
+   LAYOUT laptop: inputs left, two answer slips right; phone: title, inputs, answers in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0d0c);--ink:light-dark(#111111,#f1f3f2);--sub:light-dark(#4a4f4c,#b7bdb9);--line:light-dark(#d6dad8,#2c312e);--panel:light-dark(#f4f6f5,#151917);--mint:light-dark(#b8f5d0,#123a26);--mintInk:light-dark(#0b3d23,#c9f7da);--cut:light-dark(#d23a2e,#ff7b6f);--bar:light-dark(#111111,#e9ecea)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 "BIZ UDPGothic","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 48px}
+h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;margin:0 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 24px;max-width:46em}
+.grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+.inputs{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+@media(min-width:861px){.inputs{position:sticky;top:16px}}
+.f{margin-bottom:22px}.f:last-child{margin-bottom:0}
+label.t{display:block;font-weight:700;font-size:18px;margin-bottom:4px}
+.hint{font-size:14px;color:var(--sub);margin:0 0 8px}
+.num{display:flex;align-items:center;gap:8px}
+.num input{width:8em;font:inherit;font-size:24px;font-weight:700;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);text-align:right}
+.num span{font-size:18px;white-space:nowrap}
+input:focus-visible,button:focus-visible{outline:3px solid var(--cut);outline-offset:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button,.seg button,.btn{font:inherit;font-size:16px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{border-color:var(--ink);font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg button{border-radius:10px;text-align:left;padding:10px 12px;line-height:1.35}
+.seg button small{display:block;font-size:13px;color:var(--sub)}
+.seg button[aria-pressed=true]{border:2px solid var(--ink);background:var(--mint);color:var(--mintInk)}
+.seg button[aria-pressed=true] small{color:var(--mintInk)}
+.slip{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:24px}
+.slip>header{padding:16px 20px;border-bottom:1px solid var(--line)}
+.slip h2{font-size:22px;margin:0;line-height:1.3}
+.slip h2+p{margin:2px 0 0;font-size:15px;color:var(--sub)}
+.ans{background:var(--mint);color:var(--mintInk);padding:18px 20px}
+.big{font-size:clamp(36px,7vw,60px);font-weight:700;line-height:1.1;white-space:nowrap}
+.big small{font-size:.42em;margin-left:4px}
+.verdict{font-size:19px;font-weight:700;margin:6px 0 0}
+.body{padding:18px 20px}
+.body p{margin:0 0 10px}
+.gauge{margin:6px 0 18px}
+.track{position:relative;height:40px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:visible}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:7px 0 0 7px;transition:width .35s ease}
+.over{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--mint) 0 6px,color-mix(in srgb,var(--mint) 55%,var(--bar)) 6px 12px);transition:left .35s ease,width .35s ease}
+.mark{position:absolute;top:-6px;bottom:-6px;width:0;border-left:3px solid var(--cut);transition:left .35s ease}
+.mark.ten{border-left:2px dashed var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-top:10px;color:var(--sub)}
+.legend b{color:var(--ink);white-space:nowrap}
+.k{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+details{border-top:1px solid var(--line);padding:12px 20px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:8px}
+td{padding:6px 4px;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:-8px 0 28px}
+.btn{border-color:var(--ink);font-weight:700}
+.note{border-top:2px solid var(--ink);padding-top:16px;font-size:15px}
+.note h2{font-size:18px;margin:0 0 8px}
+.note ul{margin:0 0 12px;padding-left:1.2em}
+.note li{margin-bottom:4px}
+.note a{color:inherit;overflow-wrap:anywhere}
+.status{font-size:14px;color:var(--sub);min-height:1.4em}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.seg{grid-template-columns:1fr}.num input{width:6.5em}}
+@media(prefers-reduced-motion:reduce){.fill,.over,.mark{transition:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>年金額を入れると、税が軽くなるかがわかる</h1>
+<p class="lead">65歳以上で収入が公的年金だけの方向けの目安です（2026年分）。医療費控除で税が軽くなるかと、12月15日の年金で所得税がいくら戻るかを判定します。</p>
+
+<div class="grid">
+<section class="inputs" aria-label="入力">
+  <div class="f">
+    <label class="t" for="pen">年金の年額</label>
+    <p class="hint">「年金振込通知書」の1回分×6、または源泉徴収票の「支払金額」。夫婦の場合は多いほうの方の額。</p>
+    <div class="num"><input id="pen" type="number" inputmode="decimal" min="0" max="1000" step="1" value="260"><span>万円／年</span></div>
+    <div class="chips" id="penChips"></div>
+  </div>
+  <div class="f">
+    <span class="t" style="display:block;font-weight:700;font-size:18px;margin-bottom:6px">世帯</span>
+    <div class="seg" id="hh">
+      <button type="button" data-v="0" aria-pressed="false">ひとり暮らし<small>単身</small></button>
+      <button type="button" data-v="1" aria-pressed="true">夫婦<small>配偶者は基礎年金が中心</small></button>
+    </div>
+  </div>
+  <div class="f">
+    <label class="t" for="med">1年間の医療費（自己負担）</label>
+    <p class="hint">2026年1〜12月に払った額。夫婦なら2人分を合計。保険金などで戻った分は引きます。</p>
+    <div class="num"><input id="med" type="number" inputmode="decimal" min="0" max="1000" step="0.5" value="8"><span>万円</span></div>
+    <div class="chips" id="medChips"></div>
+  </div>
+</section>
+
+<div>
+  <article class="slip" aria-live="polite">
+    <header><h2>医療費控除で税は軽くなる？</h2><p>2026年分の確定申告（2027年2〜3月）で申告した場合</p></header>
+    <div class="ans"><div class="big" id="mBig"></div><p class="verdict" id="mVerdict"></p></div>
+    <div class="body">
+      <div class="gauge">
+        <div class="track" id="track"><div class="fill" id="fill"></div><div class="over" id="over"></div><div class="mark ten" id="ten"></div><div class="mark" id="cut"></div></div>
+        <div class="legend">
+          <span><i class="k" style="background:var(--bar)"></i>医療費 <b id="lgMed"></b></span>
+          <span><i class="k" style="background:var(--cut)"></i>あなたの足切り額 <b id="lgCut"></b></span>
+          <span><i class="k" style="border:2px dashed var(--sub)"></i>よく言われる10万円</span>
+        </div>
+      </div>
+      <p id="mText"></p>
+    </div>
+    <details><summary>計算の中身を見る</summary><table id="mTable"></table></details>
+  </article>
+
+  <article class="slip" aria-live="polite">
+    <header><h2>12月15日の年金で戻る所得税</h2><p>2026年の税制改正で、引きすぎた分を12月の支払いでまとめて精算</p></header>
+    <div class="ans"><div class="big" id="dBig"></div><p class="verdict" id="dVerdict"></p></div>
+    <div class="body"><p id="dText"></p></div>
+    <details><summary>計算の中身を見る</summary><table id="dTable"></table></details>
+  </article>
+
+  <div class="actions">
+    <button class="btn" type="button" id="copy">結果をコピー（LINEに貼れます）</button>
+    <button class="btn" type="button" id="reset">最初の例に戻す</button>
+    <span class="status" id="status" role="status"></span>
+  </div>
+
+  <section class="note" id="about">
+    <h2>この計算について</h2>
+    <ul>
+      <li>公表されている計算式で出した<b>一般的な目安</b>で、個別の税務相談ではありません。正確な額は税務署、お住まいの市区町村、年金事務所、または税理士にご確認ください。</li>
+      <li>計算式はAIを使って組み、下の公的資料に沿って作っています。税理士などの専門家の監修は受けていません。</li>
+      <li>前提：65歳以上、収入は公的年金だけ、扶養親族等申告書を提出済み。年金から天引きされる保険料は全国平均の料率による概算です（お住まいの市区町村で変わります）。夫婦は配偶者控除が受けられる前提で、年金の多い方が申告します。企業年金・個人年金・給与・不動産などの収入がある方は結果が変わります。</li>
+      <li>住民税は2027年度分（2027年6月から）が軽くなる額です。</li>
+    </ul>
+    <p style="margin:0 0 4px;font-weight:700">出典</p>
+    <ul>
+      <li>国税庁 タックスアンサー No.1120 医療費を支払ったとき（医療費控除） <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1120.htm">nta.go.jp</a></li>
+      <li>国税庁 タックスアンサー No.1600 公的年金等の課税関係 <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1600.htm">nta.go.jp</a></li>
+      <li>国税庁『令和8年度税制改正（源泉所得税関係）』 <a href="https://www.nta.go.jp/publication/pamph/gensen/2026kaisei.pdf">nta.go.jp</a></li>
+      <li>日本年金機構『令和8年度税制改正による公的年金等に係る主な改正事項』 <a href="https://www.nenkin.go.jp/oshirase/taisetu/kojin/2026/202606/0617.html">nenkin.go.jp</a></li>
+      <li>厚生労働省『令和8・9年度の後期高齢者医療の保険料率』 <a href="https://www.mhlw.go.jp/stf/newpage_72371.html">mhlw.go.jp</a></li>
+    </ul>
+    <p class="hint">1000世帯の年金試算 ｜ 計算式の確認日 2026年12月10日</p>
+  </section>
+</div>
+</div>
+</main>
+
+<script>
+{
+// ===== 計算（episodes/common/sim_common.py と ep02_december.py の移植） =====
+const pr=x=>{const f=Math.floor(x),d=x-f;if(Math.abs(d-0.5)<1e-9)return f%2===0?f:f+1;return d>0.5?f+1:f};
+function pensionIncome(rev){const m=rev/1e4;let i;
+  if(m<=110)i=0;else if(m<330)i=m-110;else if(m<410)i=m*0.75-27.5;else if(m<770)i=m*0.85-68.5;else if(m<1000)i=m*0.95-145.5;else i=m-195.5;
+  return Math.max(0,pr(i*1e4))}
+function basicIT(inc){return inc<=4890000?1040000:inc<=23500000?620000:0}
+const BASIC_RT=430000;
+function medDed(inc,med){const th=Math.min(100000,pr(inc*0.05));return Math.max(0,Math.min(2000000,med-th))}
+function socialIns(rev,couple){const inc=pensionIncome(rev),judge=Math.max(0,inc-150000),n=couple?2:1;let flat;
+  if(judge<=430000)flat=56083*0.3;else if(judge<=430000+305000*n)flat=56083*0.5;else if(judge<=430000+560000*n)flat=56083*0.8;else flat=56083;
+  const koki=flat+Math.max(0,inc-430000)*0.1017;let r;
+  if(inc<=450000)r=rev<=809000?0.285:(rev<=1200000?0.485:0.685);else if(inc<1200000)r=1.2;else if(inc<2100000)r=1.3;else if(inc<3200000)r=1.5;else r=1.7;
+  return pr(koki+6225*12*r)}
+function incomeTax(inc,ded){const tx=Math.floor(Math.max(0,inc-ded)/1000)*1000;let t;
+  if(tx<=1949000)t=tx*0.05;else if(tx<=3299000)t=tx*0.10-97500;else if(tx<=6949000)t=tx*0.20-427500;else t=tx*0.23-636000;
+  return Math.floor(Math.floor(t*1.021)/100)*100}
+function residentTax(inc,ded,couple){if(inc<=(couple?1010000:450000))return 0;const tx=Math.floor(Math.max(0,inc-ded)/1000)*1000;return Math.max(0,pr(tx*0.10)-2500)}
+function householdTax(rev,couple,med){const inc=pensionIncome(rev),si=socialIns(rev,couple),md=medDed(inc,med);
+  const bIT=basicIT(inc)+si+(couple?480000:0),bRT=BASIC_RT+si+(couple?380000:0);
+  const it0=incomeTax(inc,bIT),it1=incomeTax(inc,bIT+md),rt0=residentTax(inc,bRT,couple),rt1=residentTax(inc,bRT+md,couple);
+  return{income:inc,si,threshold:Math.min(100000,pr(inc*0.05)),md,itSave:it0-it1,rtSave:rt0-rt1,it0,it1,rt0,rt1}}
+function kiso(m,annual,isNew){if(isNew)return Math.max(180000,m*0.25+110000);return annual<=2420000?Math.max(175000,m*0.25+105000):Math.max(165000,m*0.25+100000)}
+function yearTax(annual,couple,isNew){if(annual<(isNew?2140000:2050000))return 0;const m=annual/12;
+  const base=Math.max(0,m-socialIns(annual,couple)/12-kiso(m,annual,isNew)-(couple?32500:0));return Math.floor(base*0.05105)*12}
+function december(annual,couple){const o=yearTax(annual,couple,false),n=yearTax(annual,couple,true);return{old:o,nw:n,refund:o-n}}
+window.__calc={householdTax,december,pensionIncome,socialIns};
+
+// ===== 画面 =====
+const $=id=>document.getElementById(id);
+const yen=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+const man=v=>(Math.round(v/1000)/10).toLocaleString('ja-JP')+'万円';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DEF={pen:260,couple:true,med:8};
+let st={...DEF};
+try{const s=JSON.parse(localStorage.getItem('nenkin-tool-v1')||'null');if(s&&typeof s.pen==='number')st={...DEF,...s}}catch(e){}
+const PEN=[150,200,250,300,350],MED=[3,5,8,10,15,20];
+$('penChips').innerHTML=PEN.map(v=>`<button type="button" data-v="${v}">${v}万円</button>`).join('');
+$('medChips').innerHTML=MED.map(v=>`<button type="button" data-v="${v}">${v}万円</button>`).join('');
+const rows=r=>r.map(([a,b])=>`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`).join('');
+let lastText='';
+
+function render(){
+  if(document.activeElement!==$('pen'))$('pen').value=st.pen;if(document.activeElement!==$('med'))$('med').value=st.med;
+  for(const b of $('penChips').children)b.setAttribute('aria-pressed',String(+b.dataset.v===st.pen));
+  for(const b of $('medChips').children)b.setAttribute('aria-pressed',String(+b.dataset.v===st.med));
+  for(const b of $('hh').children)b.setAttribute('aria-pressed',String((b.dataset.v==='1')===st.couple));
+  const rev=Math.round(st.pen*1e4),med=Math.round(st.med*1e4),c=st.couple;
+  const r=householdTax(rev,c,med),save=r.itSave+r.rtSave;
+
+  // 医療費の棒
+  const max=Math.max(med,r.threshold,100000)*1.15,p=v=>Math.min(100,v/max*100);
+  $('fill').style.width=p(Math.min(med,r.threshold))+'%';
+  $('over').style.left=p(r.threshold)+'%';$('over').style.width=Math.max(0,p(med)-p(r.threshold))+'%';
+  $('cut').style.left=p(r.threshold)+'%';$('ten').style.left=p(100000)+'%';
+  $('lgMed').textContent=man(med);$('lgCut').textContent=r.income===0?'0円（年金の所得が0）':man(r.threshold);
+
+  let big,verdict,text;
+  if(r.md===0){
+    big='0円';verdict='医療費控除は付きません';
+    text=`医療費${man(med)}は、あなたの足切り額${man(r.threshold)}以下です。あと${yen(r.threshold-med+1)}以上の医療費があれば控除の対象になります。`;
+  }else if(save===0){
+    big='0円';verdict='控除は付きますが、税は変わりません';
+    text=`医療費控除は${yen(r.md)}付きますが、この年金額だと所得税も住民税（所得割）ももともとかからない見込みです。申告しても税は戻りません。`;
+  }else if(r.itSave===0){
+    big=yen(save).replace('円','<small>円</small>');verdict='住民税だけ軽くなる見込み';
+    text=`所得税はもともと0円ですが、住民税が${yen(r.rtSave)}軽くなる見込みです。医療費控除${yen(r.md)}を確定申告（または市区町村への住民税の申告）で申告します。`;
+  }else{
+    big=yen(save).replace('円','<small>円</small>');verdict='所得税も住民税も軽くなる見込み';
+    text=`所得税が${yen(r.itSave)}戻り、住民税が${yen(r.rtSave)}軽くなる見込みです。医療費控除は${yen(r.md)}です。`;
+  }
+  if(r.md>0&&med<=100000)text+=' 医療費が10万円以下でも、年金収入が約310万円未満なら足切りが10万円より低いので、控除の対象になります。';
+  $('mBig').innerHTML=big;$('mVerdict').textContent=verdict;$('mText').textContent=text;
+  $('mTable').innerHTML=rows([['年金収入',yen(rev)],['年金の所得（年金収入−公的年金等控除）',yen(r.income)],['天引きの保険料（概算）',yen(r.si)],['足切り額（10万円か所得の5%の少ない方）',yen(r.threshold)],['医療費控除',yen(r.md)],['所得税（控除前→後）',`${yen(r.it0)} → ${yen(r.it1)}`],['住民税の所得割（控除前→後）',`${yen(r.rt0)} → ${yen(r.rt1)}`]]);
+
+  // 12月の精算
+  const d=december(rev,c);let dB,dV,dT;
+  if(d.old===0){dB='0円';dV='戻るお金はありません';dT=`年金${man(rev)}は、もともと年金から所得税が引かれない水準（65歳以上は年205万円未満）です。12月の精算はありません。`}
+  else if(d.nw===0){dB=yen(d.refund).replace('円','<small>円</small>');dV='1年分の所得税が全額戻る見込み';dT=`改正で源泉徴収の対象が年214万円以上に上がったため、1〜11月に引かれた所得税${yen(d.old)}がすべて12月15日の年金に上乗せされる見込みです。`}
+  else{dB=yen(d.refund).replace('円','<small>円</small>');dV='引きすぎた分が戻る見込み';dT=`1年分の所得税は改正前の計算で${yen(d.old)}、改正後は${yen(d.nw)}です。差の${yen(d.refund)}が12月15日の年金で精算される見込みです。手続きはいりません。`}
+  $('dBig').innerHTML=dB;$('dVerdict').textContent=dV;$('dText').textContent=dT;
+  $('dTable').innerHTML=rows([['年金の月割額',yen(rev/12)],['天引きの保険料（月・概算）',yen(r.si/12)],['1年分の所得税（改正前の計算）',yen(d.old)],['1年分の所得税（改正後の計算）',yen(d.nw)],['12月に戻る額',yen(d.refund)]]);
+
+  lastText=`【年金額で税の判定（目安）】\n年金${st.pen}万円・${c?'夫婦':'単身'}・医療費${st.med}万円\n・医療費控除：${verdict}（${save>0?yen(save):'0円'}、足切り${man(r.threshold)}）\n・12月15日の年金で戻る所得税：${yen(d.refund)}\n※公表の計算式による一般的な目安で、個別の税務相談ではありません。`;
+  try{localStorage.setItem('nenkin-tool-v1',JSON.stringify(st))}catch(e){}
+}
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+$('pen').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){st.pen=clamp(v,0,1000);renderSoft()}});
+$('med').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(!isNaN(v)){st.med=clamp(v,0,1000);renderSoft()}});
+const renderSoft=render;
+$('pen').addEventListener('change',render);$('med').addEventListener('change',render);
+$('penChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.pen=+b.dataset.v;render()}});
+$('medChips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.med=+b.dataset.v;render()}});
+$('hh').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.couple=b.dataset.v==='1';render()}});
+$('reset').addEventListener('click',()=>{st={...DEF};render();$('status').textContent='最初の例に戻しました'});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(lastText);$('status').textContent='コピーしました'}catch(e){$('status').textContent='コピーできませんでした。画面を長押しして選んでください'}});
+render();
+}
+</script>
+</body>
+</html>
