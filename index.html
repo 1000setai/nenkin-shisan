@@ -241,7 +241,7 @@ function render(){
 
   // 12月の精算
   const d=december(rev,c);let dB,dV,dT;
-  if(d.old===0){dB='0円';dV='戻るお金はありません';dT=`年金${man(rev)}は、もともと年金から所得税が引かれない水準（65歳以上は年205万円未満）です。12月の精算はありません。`}
+  if(d.old===0){dB='0円';dV='戻るお金はありません';dT=rev<2050000?`年金${man(rev)}は、もともと年金から所得税が引かれない水準（65歳以上は年205万円未満）です。12月の精算はありません。`:`年金${man(rev)}だと、天引きの保険料${c?'や配偶者の控除':''}を差し引くと、もともと年金から所得税がほぼ引かれない見込みです。12月の精算で戻るお金はありません。`}
   else if(d.nw===0){dB=yen(d.refund).replace('円','<small>円</small>');dV='1年分の所得税が全額戻る見込み';dT=`改正で源泉徴収の対象が年214万円以上に上がったため、1〜11月に引かれた所得税${yen(d.old)}がすべて12月15日の年金に上乗せされる見込みです。`}
   else{dB=yen(d.refund).replace('円','<small>円</small>');dV='引きすぎた分が戻る見込み';dT=`1年分の所得税は改正前の計算で${yen(d.old)}、改正後は${yen(d.nw)}です。差の${yen(d.refund)}が12月15日の年金で精算される見込みです。手続きはいりません。`}
   $('dBig').innerHTML=dB;$('dVerdict').textContent=dV;$('dText').textContent=dT;
